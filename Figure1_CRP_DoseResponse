@@ -1,12 +1,12 @@
 # =============================================================================
-# Figure 4 — Dose-Response CRP (Low WAZ)
+# Figure 1 — Dose-Response CRP (Low WAZ)
 # =============================================================================
 
 library(tidyverse)
 library(broom)
 
-rds_dir    <- "C:/Users/oofordile/Desktop/IHAT_Paper2_RDS/"
-output_dir <- "C:/Users/oofordile/Desktop/Cancer_Paper_Results/"
+rds_dir    <- "rds/"   # written by 01_DataPrep.R
+output_dir <- "output/"
 dir.create(output_dir, showWarnings = FALSE, recursive = TRUE)
 
 mb_raw <- readRDS(file.path(rds_dir, "mb_full.rds"))
@@ -74,9 +74,9 @@ panel_A <- ggplot(d_low, aes(log_Pstercorea, log_CRP)) +
 # ---------------------------------------------------------------------------
 # SAVE OUTPUTS
 # ---------------------------------------------------------------------------
-ggsave(file.path(output_dir, "Figure2_PanelA.pdf"), panel_A, width = 5, height = 4, dpi = 300)
-ggsave(file.path(output_dir, "Figure2_PanelA.png"), panel_A, width = 5, height = 4, dpi = 300)
+ggsave(file.path(output_dir, "Figure1_PanelA.pdf"), panel_A, width = 5, height = 4, dpi = 300)
+ggsave(file.path(output_dir, "Figure1_PanelA.png"), panel_A, width = 5, height = 4, dpi = 300)
 
-write_csv(tidy_A %>% mutate(panel = "A"), file.path(output_dir, "Figure2_PanelA_stats.csv"))
+write_csv(tidy_A %>% mutate(panel = "A"), file.path(output_dir, "Figure1_PanelA_stats.csv"))
 
 cat("Done. Panel A plot and stats table written to", output_dir, "\n")
