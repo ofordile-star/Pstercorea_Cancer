@@ -1,46 +1,28 @@
 """
 06_covariate_scan.py
 
-Implements the income/development-adjusted robustness analyses described
-in the manuscript's Methods and Supplementary Note S1, but that were not
-present in any of the previously deposited scripts (01-05):
+Income/development-adjusted robustness analyses (manuscript Methods and
+Supplementary Note S1):
 
-  - Table S3 rows: median age only, smoking only, age+smoking, GDP per
-    capita (log) only, age+smoking+GDP -- PLUS the HDI-only adjustment
-    that Note S1's text says is "reported... in Supplementary Table S3"
-    but which the table as currently drafted does not actually contain.
-    ACTION NEEDED: add the HDI-only row this script produces to Table S3,
-    or adjust the text in Note S1 so it no longer claims HDI results are
-    in a table that doesn't have them.
-
-  - The genus-level HDI-adjusted partial correlations quoted in Note S1
-    for Prevotella (r=-0.114, p=0.516), Megasphaera (r=-0.309, p=0.071),
-    and Collinsella (r=-0.377, p=0.026), plus the full 50-genus scan for
-    completeness (a Table-S4-style HDI column).
-
-  - E-values via the exact formula given in Methods: RR = exp(0.91*|r|);
-    E = RR + sqrt(RR*(RR-1)) for RR>1 (or the same transform of 1/RR for
-    RR<1).
+  - Table S3: raw, median age only, smoking only, age + smoking, HDI only,
+    age + smoking + HDI, GDP per capita (log) only, age + smoking + GDP.
+  - Genus-level HDI-adjusted partial correlations for the full 50-genus
+    scan (Note S1 compares Prevotella, Megasphaera and Collinsella).
+  - E-values (VanderWeele & Ding 2017) as described in the Methods:
+    partial r is converted to a standardised mean difference
+    d = 2r / sqrt(1 - r^2), then RR = exp(0.91 * |d|), then
+    E = RR + sqrt(RR * (RR - 1)).
 
 INPUTS:
     country_prevotella_summary.csv   (output of 01_prep_prevotella_data.py)
     genus_country_pct.csv            (output of 04_genus_scan.py)
-    ci5_country_period_avg.csv       (output of 02_prep_cancer_data.py --
-                                       must be the bugfixed version; see
-                                       that script's docstring)
-    owid-covid-latest.csv            (as in 04_genus_scan.py: median_age,
+    ci5_country_period_avg.csv       (output of 02_prep_cancer_data.py)
+    owid-covid-latest.csv            (Our World in Data snapshot: median_age,
                                        female_smokers, male_smokers)
-
-    HDI and GDP per capita are fetched directly from Our World in Data's
-    stable grapher CSV API at run time (no manual download step -- these
-    are small, versioned reference tables, unlike the sequencing data):
+    HDI and GDP per capita are read from Our World in Data grapher CSVs
+    (URLs below; download once and set HDI_FILE / GDP_FILE for an offline run):
         https://ourworldindata.org/grapher/human-development-index.csv
         https://ourworldindata.org/grapher/gdp-per-capita-worldbank.csv
-    Both ultimately reprocess UNDP's Human Development Report and the
-    World Bank's International Comparison Program PPP series respectively
-    -- the sources named in the manuscript's Methods. For an offline run,
-    download each URL once and point HDI_FILE / GDP_FILE at the local
-    copy instead.
 
 OUTPUT:
     table_s3_full.csv       -- adjustment, partial_r, p, n, e_value
@@ -121,13 +103,10 @@ def partial_corr(x, y, z=None):
 
 def e_value(r):
     """VanderWeele & Ding (2017) E-value, per manuscript Methods:
-    RR = exp(0.91*|r|); E = RR + sqrt(RR*(RR-1)) for RR>1, else the same
-    transform applied to 1/RR."""
-    rr = np.exp(0.91 * abs(r))
-    if rr > 1:
-        return rr + np.sqrt(rr * (rr - 1))
-    inv = 1.0 / rr
-    return inv + np.sqrt(inv * (inv - 1))
+    d = 2r / sqrt(1 - r^2); RR = exp(0.91 * |d|); E = RR + sqrt(RR*(RR-1))."""
+    d = 2 * r / np.sqrt(1 - r ** 2)
+    rr = np.exp(0.91 * abs(d))
+    return rr + np.sqrt(rr * (rr - 1))
 
 
 # ---------------------------------------------------------------------------
